@@ -1,0 +1,85 @@
+# Builds Smart Disease Predictor - LC (research prototype application):
+#   - Android APK (Capacitor WebView shell, official Android SDK on the GitHub runner)
+#   - Windows portable EXE (Electron)
+# and attaches both files to a GitHub Release.
+name: Build application
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # When the commit message contains [release] (or on a manual run) a release is created first and both builds
+  # attach their files to it directly. Build artifacts are not used (the artifact storage quota of the account is small).
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+      publish: ${{ steps.t.outputs.publish }}
+    steps:
+      - id: t
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          TAG="lc-v1.1.0-build${{ github.run_number }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" || "${{ contains(github.event.head_commit.message, '[release]') }}" == "true" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            gh release create "$TAG" --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+              --title "Smart Disease Predictor - LC $TAG (research prototype application)" \
+              --notes "Experimental prototype for study and research use only. Not a medical diagnosis. v1.1.0 adds the H-LCDTNet-RF mode (healthy vs lung cancer). Android: install the APK (allow 'install unknown apps'). Windows: run the portable EXE, no installation needed."
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Copy the application pages into the Android shell
+        run: |
+          cd mobile
+          npm ci
+          rm -rf www && cp -r ../web www
+          npx cap sync android
+      - name: Build signed APK
+        run: |
+          cd mobile/android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p ../../out
+          cp app/build/outputs/apk/release/app-release.apk ../../out/SmartDiseasePredictor-LC-1.1.0-Android.apk
+      - name: Attach to the release
+        if: needs.prepare.outputs.publish == 'true'
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" out/*.apk --repo "${{ github.repository }}" --clobber
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build portable EXE
+        shell: bash
+        run: |
+          cd desktop
+          npm ci
+          rm -rf web && cp -r ../web web
+          npx electron-builder --win portable --x64 --publish never -c.win.signAndEditExecutable=true
+      - name: Attach to the release
+        if: needs.prepare.outputs.publish == 'true'
+        shell: bash
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" desktop/dist/*.exe --repo "${{ github.repository }}" --clobber

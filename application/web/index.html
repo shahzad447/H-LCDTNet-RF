@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F3D3E">
+<title>Smart Disease Predictor - LC</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#14595B"/><path d="M9 13c0-3 3-5 7-5s7 2 7 5c0 5-3 11-7 11s-7-6-7-11z" fill="#F2B8B0"/><path d="M16 11v9" stroke="#C97C72" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <div><div class="name">Smart Disease Predictor <span class="lc-badge">LC</span></div><div class="tag">Research prototype application · LC v1.1.0 · local dataset</div></div>
+  </div>
+  <nav>
+    <button data-go="home" class="nav-btn">Home</button>
+    <button data-go="history" class="nav-btn">History</button>
+    <button data-go="about" class="nav-btn">About</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="notice">
+      <strong>Experimental prototype for study and research use only.</strong>
+      This application is not a medical device and does not give a diagnosis. Always consult a qualified doctor.
+    </div>
+    <div class="hero card">
+      <h1>Tongue image screening for lung-related signs</h1>
+      <p>Take a clear photo of your tongue. The application finds the tongue, checks the photo quality and gives a screening result from the model you choose below.</p>
+      <div class="modes" role="radiogroup" aria-label="Model">
+        <label class="mode"><input type="radio" name="mode" value="rf"><span><b>Healthy vs lung cancer</b><br><span class="fine">H-LCDTNet-RF: CNN branch and customised random forest, confidence-adaptive fusion</span></span></label>
+        <label class="mode"><input type="radio" name="mode" value="three"><span><b>Healthy / lung patient / lung cancer</b><br><span class="fine">H-LCDTNet: three classes, two-step decision</span></span></label>
+      </div>
+      <p class="fine">Both models were trained only on tongue photos collected in Faisalabad, Pakistan.</p>
+      <div class="actions">
+        <label class="btn primary">
+          <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+          Take tongue photo
+        </label>
+        <label class="btn">
+          <input type="file" id="fileInput" accept="image/*" hidden>
+          Choose from gallery
+        </label>
+      </div>
+      <div id="modelStatus" class="status">Loading the models...</div>
+    </div>
+    <div class="card tips">
+      <h2>For a good photo</h2>
+      <ul>
+        <li>Use daylight or a bright white light. Avoid coloured light and flash glare.</li>
+        <li>Stick the tongue out fully and relax it. Keep the mouth wide open.</li>
+        <li>Hold the phone 15–25 cm away, straight in front of the face.</li>
+        <li>Do not eat coloured food or drinks (tea, sweets, paan) 30 minutes before.</li>
+      </ul>
+    </div>
+    <div class="card small">
+      <label class="switch"><input type="checkbox" id="validationToggle"> <span>Validation mode (for study staff): record the doctor's diagnosis with each result</span></label>
+    </div>
+  </section>
+
+  <!-- ANALYSIS -->
+  <section id="analysis" class="screen">
+    <div class="card">
+      <h2>Analysing the tongue photo</h2>
+      <ol class="steps" id="steps">
+        <li data-step="load">Reading the photo</li>
+        <li data-step="quality">Checking light and sharpness</li>
+        <li data-step="seg">Finding the tongue (segmentation)</li>
+        <li data-step="harm">Preparing the tongue image</li>
+        <li data-step="model" id="modelStep">Running the model</li>
+      </ol>
+      <div class="previews">
+        <figure><canvas id="cvPhoto"></canvas><figcaption>Photo</figcaption></figure>
+        <figure><canvas id="cvMask"></canvas><figcaption>Tongue found</figcaption></figure>
+        <figure><canvas id="cvCrop"></canvas><figcaption>Model input</figcaption></figure>
+      </div>
+      <div id="qualityMsg" class="alert" hidden></div>
+      <div class="actions" id="retryBox" hidden>
+        <button class="btn primary" data-go="home">Take another photo</button>
+        <button class="btn" id="forceBtn">Continue anyway</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen">
+    <div class="card verdict" id="verdictCard">
+      <div class="verdict-label" id="verdictLabel"></div>
+      <p id="verdictText"></p>
+    </div>
+    <div class="card">
+      <h2>Model scores</h2>
+      <div id="classBars"></div>
+      <p class="fine" id="scoreNote"></p>
+    </div>
+    <div class="card">
+      <details>
+        <summary>More details</summary>
+        <div id="stageBars"></div>
+        <h3>Image used by the model</h3>
+        <canvas id="cvCrop2" class="crop-big"></canvas>
+        <p class="fine" id="kindNote"></p>
+      </details>
+    </div>
+    <div class="card" id="validationCard" hidden>
+      <h2>Validation record</h2>
+      <div class="form">
+        <label>Subject code <input id="vCode" placeholder="e.g. GCUF-001"></label>
+        <label>Age <input id="vAge" type="number" min="1" max="110"></label>
+        <label>Gender <select id="vGender"><option value="">–</option><option>Male</option><option>Female</option></select></label>
+        <label>Doctor's diagnosis
+          <select id="vDx"><option value="">–</option><option>Healthy</option><option>Lung patient (not cancer)</option><option>Lung cancer</option><option>Other illness (not lung)</option><option>Unknown</option></select>
+        </label>
+        <label class="wide">Notes <input id="vNotes" placeholder="optional"></label>
+      </div>
+      <button class="btn primary" id="saveValidation">Save validation record</button>
+      <span id="vSaved" class="fine"></span>
+    </div>
+    <div class="notice">Experimental prototype for study and research use only. Not a medical diagnosis. Please consult a doctor.</div>
+    <div class="actions"><button class="btn primary" data-go="home">New photo</button><button class="btn" data-go="history">History</button></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history" class="screen">
+    <div class="card">
+      <h2>History (stored only on this device)</h2>
+      <div id="historyList"></div>
+      <div class="actions">
+        <button class="btn" id="exportHistory">Export results (CSV)</button>
+        <button class="btn" id="exportValidation">Export validation records (CSV)</button>
+        <button class="btn danger" id="clearHistory">Clear history</button>
+      </div>
+      <div id="validationSummary" class="fine"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="screen">
+    <div class="card">
+      <h2>About Smart Disease Predictor - LC</h2>
+      <p><b>Smart Disease Predictor - LC</b> is an experimental research prototype. It is a separate version of Smart Disease Predictor whose model was trained only on a local tongue-image dataset collected in Faisalabad, Pakistan (healthy people, lung patients and lung cancer patients). It will be tested on new local photos and on the public TongueDx test set.</p>
+      <h3>How it works</h3>
+      <ol>
+        <li>If the photo already shows only the tongue on a plain white, black or transparent background, that tongue is used directly. Otherwise a small segmentation network (TongueSeg-MNv3) finds the tongue.</li>
+        <li>The tongue image is prepared exactly like the training data: edge trimmed, centred on black, resampled to 128 and 256 px with the same compression, then 224 × 224.</li>
+        <li><b>Healthy vs lung cancer (H-LCDTNet-RF)</b>: 156 colour and texture descriptors are measured on the tongue (HSV and Lab colour histograms and moments, LBP texture, GLCM texture). The CNN branch (DenseNet-121 and MobileNetV2 features with CBAM attention, plus the descriptors) scores the image and its mirror. A customised random forest (3 × 500 trees on the 60 most useful descriptors) gives a second score. Each score is centred on its own threshold and the two are joined with weights that follow how confident each branch is. Lung cancer group pattern if the joined score is 50 % or more.</li>
+        <li><b>Three classes (H-LCDTNet)</b>: healthy if the healthy score is 50 % or more. Otherwise the lung pattern is named only when it takes at least 65 % of the unhealthy score; if not, the result is "not healthy, lung issue not confirmed".</li>
+      </ol>
+      <h3>How accurate is it?</h3>
+      <p><b>H-LCDTNet-RF</b>: in person-wise 5-fold cross-validation on 595 local images (166 people: 41 healthy, 125 with lung cancer), balanced accuracy 87.1 %, sensitivity 90.1 %, specificity 84.1 %, AUC 0.942.</p>
+      <p><b>H-LCDTNet</b>: in 5-fold cross-validation on 703 local images (281 people), accuracy 88.6 % and macro-F1 0.79 for healthy / lung patient / lung cancer; about 4 in 10 healthy tongues were wrongly flagged.</p>
+      <p>Neither model has yet been validated on new subjects.</p>
+      <h3>Privacy</h3>
+      <p>All processing happens on this device. No photo or result is sent anywhere.</p>
+      <h3>Limitations</h3>
+      <ul>
+        <li>Research prototype; not a diagnosis and not a medical device. "Lung cancer group pattern" is not a cancer diagnosis.</li>
+        <li>The models know only healthy, lung patient and lung cancer tongues. They have never seen other diseases. H-LCDTNet-RF compares only healthy and lung cancer tongues, so any other illness will be pushed to one of these two groups.</li>
+        <li>In the training data, lung patients and lung cancer patients were photographed in different places; image preparation reduces this effect but may not remove it.</li>
+        <li>Lighting, camera, food colour and tongue position change the result.</li>
+      </ul>
+      <p class="fine">Models: H-LCDTNet-RF and H-LCDTNet · Segmentation: TongueSeg-MNv3 · Runtime: ONNX Runtime Web (WebAssembly)</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="lib/ort.wasm.min.js"></script>
+<script src="config.js"></script>
+<script src="imageops.js"></script>
+<script src="handcrafted.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

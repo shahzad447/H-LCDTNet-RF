@@ -1,0 +1,5 @@
+true,healthy,lung_cancer,lung_patient,not_confirmed
+healthy,39,21,5,4
+lung_cancer,26,479,6,15
+lung_patient,2,8,91,7
+unhealthy_other,0,84,8,20

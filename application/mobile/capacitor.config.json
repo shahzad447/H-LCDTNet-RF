@@ -1,0 +1,7 @@
+{
+  "appId": "pk.edu.gcuf.smartdiseasepredictor.lc",
+  "appName": "Smart Disease Predictor LC",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "server": { "androidScheme": "https" }
+}

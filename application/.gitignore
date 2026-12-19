@@ -1,0 +1,9 @@
+node_modules/
+desktop/dist/
+desktop/web/
+mobile/www/
+mobile/android/app/src/main/assets/public/
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/android/build/
+*.log

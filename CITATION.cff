@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "SAM-Assisted LCDTNet: A Hybrid Deep Learning and Random Forest Framework for Smartphone-Based Lung Cancer Screening from Tongue Images"
+authors:
+  - family-names: Rana
+    given-names: Shahzad Ali
+  - family-names: Sarwar
+    given-names: Muhammad Umer
+  - family-names: Hanif
+    given-names: Muhammad Kashif
+  - family-names: Talib
+    given-names: Ramzan
+license: MIT
+keywords: [tongue image analysis, lung cancer screening, segment anything model, random forest, hybrid deep learning, smartphone]

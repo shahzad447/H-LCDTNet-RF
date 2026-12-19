@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SDP LC</string>
+    <string name="title_activity_main">Smart Disease Predictor - LC</string>
+    <string name="package_name">pk.edu.gcuf.smartdiseasepredictor.lc</string>
+    <string name="custom_url_scheme">pk.edu.gcuf.smartdiseasepredictor.lc</string>
+</resources>
