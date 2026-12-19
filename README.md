@@ -13,7 +13,7 @@ Code for the paper "SAM-Assisted LCDTNet: A Hybrid Deep Learning and Random Fore
 
 In the files the final model is named `H-LCDTNet-ZRF`. In the paper it is called **H-LCDTNet-RF**.
 
-The tongue images are not included, to protect the privacy of the participants. They can be requested from the corresponding author (mumersarwar@gcuf.edu.pk). The model files of the application are not in this folder because of their size. They belong in `application/web/models/`.
+The tongue images are not included, to protect the privacy of the participants. They are available on request for non-commercial research as the FTongue-4 dataset on Zenodo (restricted access): https://doi.org/10.5281/zenodo.25425230 The model files of the application are not in this folder because of their size. They belong in `application/web/models/`.
 
 Main packages: Python 3, TensorFlow/Keras, scikit-learn, OpenCV, scikit-image, SHAP, LIME.
 
@@ -21,7 +21,7 @@ To build the Android application, set the environment variable `SDP_KEYSTORE_PAS
 
 ## Running in Google Colab
 
-1. Copy this repository and the FTongue-4 images (healthy and lung cancer subsets, received from the corresponding author) to `MyDrive/H-LCDTNet_Project/` in Google Drive.
+1. Copy this repository and the FTongue-4 images (healthy and lung cancer subsets, obtained through Zenodo) to `MyDrive/H-LCDTNet_Project/` in Google Drive.
 2. Open `notebooks/H-LCDTNet-RF_training_and_evaluation.ipynb` in Colab and run the cells in order. The notebook mounts Drive and reads the images from there.
 3. The scripts in `evaluation/` repeat the final evaluation. Run them in a Colab cell in the order of their numbers, for example `exec(open('/content/drive/MyDrive/H-LCDTNet_Project/evaluation/1_backbone_features.py').read())`. Each script mounts Drive and changes to the project folder by itself. Intermediate files are written to `run/` in the project folder.
 
